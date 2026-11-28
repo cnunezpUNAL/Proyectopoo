@@ -1,4 +1,3 @@
-import com.twelvedata.*;
 import com.twelvedata.client.ApiClient;
 import com.twelvedata.client.ApiException;
 import com.twelvedata.client.Twelvedata;
@@ -9,15 +8,19 @@ import com.twelvedata.client.model.IntervalEnum;
 import com.twelvedata.client.model.TimeSeriesItem;
 import org.example.logic.Exchange;
 import org.example.logic.Stock;
+import org.example.logic.Wrapper.Https;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
 public class app {
-    public static void main(String[] args) throws ApiException {
-        System.out.println("Ingrese un ticker");
-        System.out.println(Exchange.NASDAQ.getOpeningTime().toString());
+    public static void main(String[] args) throws ApiException, IOException, InterruptedException {
+        JSONObject response =new JSONObject(Https.post("cuanto vale cada accion de nvidia").body());
+        System.out.println(response.getJSONArray("steps").getJSONObject(1).getJSONArray("content").getJSONObject(0).get("text"));
         //String ticker1 = scanner.next().toUpperCase();
         //Stock stock1 = new Stock(ticker1);
         //System.out.println(stock1.history().get(0).getClose());

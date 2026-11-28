@@ -74,6 +74,7 @@ public class HelloController{
 
         yaxis.setTickUnit(10);
         lineChart.setAnimated(false);
+        lineChart.setOpacity(0);
     }
 
 
@@ -110,6 +111,7 @@ public class HelloController{
                 yaxis.setTickUnit(10);
                 lineChart.getData().add(series);
                 lineChart.setTitle(stock.getName());
+                lineChart.setOpacity(1);
 
             } catch (ApiException e) {
                 throw new RuntimeException(e);
