@@ -1,4 +1,6 @@
 package org.example.logic.Wrapper;
+import org.json.JSONObject;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -11,7 +13,7 @@ public class Https{
         HttpRequest request = HttpRequest
                 .newBuilder()
                 .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/interactions"))
-                .header("x-goog-api-key","AIzaSyCOm_zTNHw1y4mE-RUwfDcPuTWjXeq1sHY")
+                .header("x-goog-api-key","")
                 .POST(HttpRequest.BodyPublishers.ofString("{\n" +
                         "  \"model\": \"gemini-3.1-flash-lite\",\n" +
                         "  \"input\": \""+body+"\",\n" +
@@ -22,5 +24,12 @@ public class Https{
                 .header("Content-Type","application/json")
                 .build();
         return client.send(request,HttpResponse.BodyHandlers.ofString());
+    }
+    public static String response(HttpResponse<String> file){
+      return (String) new JSONObject(file.body()).getJSONArray("steps")
+              .getJSONObject(1)
+              .getJSONArray("content")
+              .getJSONObject(0)
+              .get("text");
     }
 }

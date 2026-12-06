@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fx:id="scrollPane" fitToWidth="true" hbarPolicy="NEVER" prefHeight="300.0" prefWidth="400.0" vbarPolicy="AS_NEEDED" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.demo.EjemploScrollPane">
+  <content>
+    <VBox fx:id="vbox" spacing="8.0">
+      <padding>
+        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+      </padding>
+         <children>
+            <AnchorPane prefHeight="50.0" prefWidth="378.0">
+               <children>
+                  <Button fx:id="button" layoutX="31.0" layoutY="13.0" mnemonicParsing="false" onAction="#toscroll" text="Button" />
+               </children>
+            </AnchorPane>
+         </children>
+    </VBox>
+  </content>
+</ScrollPane>

@@ -19,8 +19,7 @@ import java.util.Scanner;
 
 public class app {
     public static void main(String[] args) throws ApiException, IOException, InterruptedException {
-        JSONObject response =new JSONObject(Https.post("cuanto vale cada accion de nvidia").body());
-        System.out.println(response.getJSONArray("steps").getJSONObject(1).getJSONArray("content").getJSONObject(0).get("text"));
+        System.out.println(Https.response(Https.post("Cual es la Capital de Colombia")));
         //String ticker1 = scanner.next().toUpperCase();
         //Stock stock1 = new Stock(ticker1);
         //System.out.println(stock1.history().get(0).getClose());

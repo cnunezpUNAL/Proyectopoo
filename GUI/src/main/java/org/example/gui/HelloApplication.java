@@ -13,10 +13,10 @@ public class HelloApplication extends Application {
         Scene scene = new Scene(fxmlLoader.load(), 1920, 1080);
         stage.setTitle("myApp");
         stage.setScene(scene);
-        stage.setMinWidth(800);
-        stage.setMinHeight(600);
-        stage.setHeight(720);
-        stage.setWidth(1080);
+        stage.setMinWidth(1380);
+        stage.setMinHeight(800);
+        stage.setHeight(800);
+        stage.setWidth(1380);
         stage.show();
     }
 }
