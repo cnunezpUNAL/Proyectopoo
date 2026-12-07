@@ -18,6 +18,9 @@ import javafx.stage.Popup;
 import javafx.stage.Stage;
 import org.example.logic.Stock;
 import org.example.logic.Wrapper.Https;
+import org.example.logic.analisis.Indicador;
+import org.example.logic.analisis.MediaMovil;
+import org.example.logic.analisis.Tendencia;
 import org.example.logic.bd.Consulta;
 import org.example.logic.bd.ConsultaDAO;
 import org.example.logic.bd.Sesion;
@@ -162,15 +165,54 @@ public class HelloController{
     private void submit(ActionEvent event){
         LocalDateTime endate = ((DatePicker)(event.getSource())).getValue().atTime(LocalTime.of(4,0));
     }
+    // ---------------- Own Analysis: indicadores sobre la grafica ----------------
+
+    // POLIMORFISMO: un arreglo del tipo de la INTERFAZ con objetos de clases distintas
+    private Indicador[] indicadores = { new MediaMovil(5), new Tendencia() };
+
+    // Datos de la ultima busqueda (del mas viejo al mas nuevo), para calcular los indicadores
+    private String[] fechas = new String[0];
+    private double[] precios = new double[0];
+
+    // Boton "Own Analysis": si esta presionado dibuja los indicadores, si no los quita
     @FXML
     private void changescene(ActionEvent e){
-        ToggleButton btn =(ToggleButton)e.getSource();
-        Boolean b = btn.isSelected();
-        Node pepe = (Node)canvas.getChildren().getFirst();
-        if(b){
-        pepe.setOpacity(0);}
-        else {
-            pepe.setOpacity(1);
+        if (precios.length == 0) { // todavia no se ha buscado ningun ticker
+            return;
+        }
+        if (changeScene.isSelected()) {
+            dibujarIndicadores();
+        } else {
+            quitarIndicadores();
+        }
+    }
+
+    private void dibujarIndicadores() {
+        quitarIndicadores();
+        for (Indicador indicador : indicadores) {
+            // Aqui no sabemos si es MediaMovil o Tendencia: cada uno calcula a su manera
+            double[] valores = indicador.calcular(precios);
+
+            XYChart.Series<String, Number> serie = new XYChart.Series<>();
+            serie.setName(indicador.getNombre());
+            for (int i = 0; i < valores.length; i++) {
+                serie.getData().add(new XYChart.Data<>(fechas[i], valores[i]));
+            }
+            lineChart.getData().add(serie);
+
+            // Ocultar los puntos para que se vea solo la linea
+            for (XYChart.Data<String, Number> punto : serie.getData()) {
+                if (punto.getNode() != null) {
+                    punto.getNode().setVisible(false);
+                }
+            }
+        }
+    }
+
+    // Deja en la grafica solo la primera serie (el precio)
+    private void quitarIndicadores() {
+        while (lineChart.getData().size() > 1) {
+            lineChart.getData().remove(1);
         }
     }
     private void changescene2(ActionEvent e){
@@ -194,11 +236,18 @@ public class HelloController{
                 double min= Double.parseDouble(list.getFirst().getClose());
                 double max= Double.parseDouble(list.getFirst().getClose());
                 int num = xticksetter(list.size());
+                fechas = new String[list.size()];
+                precios = new double[list.size()];
+                int k = 0;
                 for (int i = list.size()-1; i >=0; i--){
                     TimeSeriesItem item = list.get(i);
                     min = (Double.parseDouble(item.getClose())<min)? Double.parseDouble(item.getClose()): min;
                     max = (Double.parseDouble(item.getClose())>max)? Double.parseDouble(item.getClose()): max;
                     series.getData().add(new XYChart.Data(item.getDatetime().substring(0,item.getDatetime().lastIndexOf(":")), Double.parseDouble(item.getClose())));
+                    // se guardan para los indicadores de "Own Analysis"
+                    fechas[k] = item.getDatetime().substring(0,item.getDatetime().lastIndexOf(":"));
+                    precios[k] = Double.parseDouble(item.getClose());
+                    k++;
                 }
                 lineChart.getYAxis().autoRangingProperty().setValue(false);
                 NumberAxis yaxis = (NumberAxis) lineChart.getYAxis();
@@ -236,6 +285,9 @@ public class HelloController{
                 lineChart.setTitle(stock.getName());
                 lineChart.setOpacity(1);
                 guardarConsulta(stock.getTicker());
+                if (changeScene.isSelected()) {
+                    dibujarIndicadores();
+                }
 
             } catch (ApiException e) {
                 throw new RuntimeException(e);
