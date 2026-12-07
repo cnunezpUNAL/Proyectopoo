@@ -28,11 +28,9 @@ import org.example.logic.bd.ConsultaDAO;
 import org.example.logic.bd.Sesion;
 
 import java.io.IOException;
-import java.lang.Math;
 import java.net.http.HttpResponse;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -103,10 +101,6 @@ public class HelloController{
             myboton.setDisable(false);
     }
 
-    private String Broadcast(String str) throws IOException, InterruptedException {
-        return Https.response(Https.post(str));
-    }
-
     @FXML
     private void chat(ActionEvent e) throws IOException, InterruptedException {
         myVbox.getChildren().add(bubble(AITF.getText()));
@@ -152,20 +146,6 @@ public class HelloController{
         yaxis.setTickUnit(10);
         lineChart.setAnimated(false);
         lineChart.setOpacity(1);
-    }
-    int xticksetter(int n){
-        if(n<=10){
-            return 1;
-        }
-        else {
-            int mod = n % 20;
-            return (n - mod) / 20;
-        }
-    }
-
-
-    private void submit(ActionEvent event){
-        LocalDateTime endate = ((DatePicker)(event.getSource())).getValue().atTime(LocalTime.of(4,0));
     }
     // ---------------- Own Analysis: indicadores sobre la grafica ----------------
 
@@ -217,11 +197,6 @@ public class HelloController{
             lineChart.getData().remove(1);
         }
     }
-    private void changescene2(ActionEvent e){
-        LineChart pepe = (LineChart)canvas.getChildren().getFirst();
-        pepe.setOpacity(1);
-    }
-
     @FXML
     private void toSubmit(ActionEvent event){
         if(textfield.getText().isEmpty());
@@ -243,12 +218,11 @@ public class HelloController{
                     return;
                 }
                 lineChart.getData().clear();
-                CategoryAxis xaxis = (CategoryAxis) lineChart.getXAxis();//Debug candidate
-                xaxis.getCategories().clear();//D
+                CategoryAxis xaxis = (CategoryAxis) lineChart.getXAxis();
+                xaxis.getCategories().clear();
                 XYChart.Series series = new XYChart.Series();
                 double min= Double.parseDouble(list.getFirst().getClose());
                 double max= Double.parseDouble(list.getFirst().getClose());
-                int num = xticksetter(list.size());
                 fechas = new String[list.size()];
                 precios = new double[list.size()];
                 int k = 0;
