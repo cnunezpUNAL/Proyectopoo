@@ -99,7 +99,7 @@
                         <Label fx:id="label" text="Enter your ticker" />
                         <HBox spacing="10.0">
                             <children>
-                                <TextField fx:id="textfield" prefHeight="25.0" prefWidth="286.0" promptText="enter smth" />
+                                <TextField fx:id="textfield" prefHeight="25.0" prefWidth="286.0" promptText="ej: AAPL o BTC/USD" />
                                 <Button fx:id="submit" mnemonicParsing="false" onAction="#toSubmit" text="Submit" />
                             </children>
                         </HBox>

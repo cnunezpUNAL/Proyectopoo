@@ -16,6 +16,8 @@ import javafx.scene.layout.*;
 import javafx.scene.Scene;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
+import org.example.logic.Crypto;
+import org.example.logic.Product;
 import org.example.logic.Stock;
 import org.example.logic.Wrapper.Https;
 import org.example.logic.analisis.Indicador;
@@ -227,8 +229,15 @@ public class HelloController{
             label.setText(textfield.getText().toUpperCase());
             textfield.clear();
             try {
-                Stock stock = new Stock(label.getText());
-                List<TimeSeriesItem> list = stock.history(sDate.getValue().atTime(LocalTime.of(9,30)).toString(),eDate.getValue().atTime(LocalTime.of(16,0)).toString(),(IntervalEnum) choiceBox.getValue());
+                // POLIMORFISMO: la variable es del tipo de la clase PADRE (Product),
+                // el objeto real es una accion o una criptomoneda segun lo que se escribio.
+                Product producto;
+                if (label.getText().contains("/")) { // ej: BTC/USD
+                    producto = new Crypto(label.getText());
+                } else {                              // ej: AAPL
+                    producto = new Stock(label.getText());
+                }
+                List<TimeSeriesItem> list = producto.history(sDate.getValue().atTime(LocalTime.of(9,30)).toString(),eDate.getValue().atTime(LocalTime.of(16,0)).toString(),(IntervalEnum) choiceBox.getValue());
                 lineChart.getData().clear();
                 CategoryAxis xaxis = (CategoryAxis) lineChart.getXAxis();//Debug candidate
                 xaxis.getCategories().clear();//D
@@ -282,9 +291,10 @@ public class HelloController{
                         });
                     }
                 }
-                lineChart.setTitle(stock.getName());
+                // getTipo() responde "Accion" o "Criptomoneda" segun la clase real del objeto
+                lineChart.setTitle(producto.getName() + " (" + producto.getTipo() + ")");
                 lineChart.setOpacity(1);
-                guardarConsulta(stock.getTicker());
+                guardarConsulta(producto.getTicker());
                 if (changeScene.isSelected()) {
                     dibujarIndicadores();
                 }
