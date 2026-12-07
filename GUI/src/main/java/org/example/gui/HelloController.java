@@ -1,8 +1,8 @@
 package org.example.gui;
 
-import com.twelvedata.client.ApiException;
 import com.twelvedata.client.model.IntervalEnum;
 import com.twelvedata.client.model.TimeSeriesItem;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -125,7 +125,7 @@ public class HelloController{
     @FXML
     private void initialize(){
         myVbox.setPadding(new Insets(5,3,5,15));
-        myVbox.getChildren().add(bubble("hola negros"));
+        myVbox.getChildren().add(bubble("Hola, soy el asistente de IA. Preguntame lo que quieras."));
         changeScene.setSelected(false);
         eDate.setValue(LocalDate.now());
         sDate.setEditable(false);
@@ -238,6 +238,10 @@ public class HelloController{
                     producto = new Stock(label.getText());
                 }
                 List<TimeSeriesItem> list = producto.history(sDate.getValue().atTime(LocalTime.of(9,30)).toString(),eDate.getValue().atTime(LocalTime.of(16,0)).toString(),(IntervalEnum) choiceBox.getValue());
+                if (list == null || list.isEmpty()) {
+                    mostrarError("No hay datos de " + label.getText() + " para esas fechas. Prueba un rango mas amplio.");
+                    return;
+                }
                 lineChart.getData().clear();
                 CategoryAxis xaxis = (CategoryAxis) lineChart.getXAxis();//Debug candidate
                 xaxis.getCategories().clear();//D
@@ -299,10 +303,50 @@ public class HelloController{
                     dibujarIndicadores();
                 }
 
-            } catch (ApiException e) {
-                throw new RuntimeException(e);
+            } catch (Exception e) {
+                mostrarError("No se pudo buscar " + label.getText() + ". Revisa que el ticker este bien escrito y que tengas internet.");
             }
         }
+    }
+
+    // Muestra una ventanita de error
+    private void mostrarError(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.ERROR);
+        alerta.setTitle("Error");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
+
+    // ---------------- Cerrar sesion y menu ----------------
+
+    // Boton "Cerrar sesion": olvida al usuario y vuelve a la pantalla de login
+    @FXML
+    private void cerrarSesion(ActionEvent e) {
+        Sesion.cerrar();
+        Stage ventana = (Stage) ((Node) e.getSource()).getScene().getWindow();
+        try {
+            HelloApplication.mostrarLogin(ventana);
+        } catch (IOException ex) {
+            mostrarError("No se pudo abrir la pantalla de login.");
+        }
+    }
+
+    // Menu File > Close: cierra la aplicacion
+    @FXML
+    private void salir() {
+        Platform.exit();
+    }
+
+    // Menu Help > About: informacion del proyecto
+    @FXML
+    private void acercaDe() {
+        Alert info = new Alert(Alert.AlertType.INFORMATION);
+        info.setTitle("Acerca de");
+        info.setHeaderText("Proyecto POO");
+        info.setContentText("Analisis de acciones y criptomonedas con login, base de datos MySQL "
+                + "e inteligencia artificial.\nProyecto de Programacion Orientada a Objetos.");
+        info.showAndWait();
     }
 
     // ---------------- Base de datos: historial de consultas ----------------

@@ -13,9 +13,9 @@ public class Https{
         HttpRequest request = HttpRequest
                 .newBuilder()
                 .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/interactions"))
-                .header("x-goog-api-key","")
+                .header("x-goog-api-key", System.getenv().getOrDefault("GEMINI_API_KEY", "")) // key en variable de entorno, no en GitHub
                 .POST(HttpRequest.BodyPublishers.ofString("{\n" +
-                        "  \"model\": \"gemini-3.1-flash-lite\",\n" +
+                        "  \"model\": \"gemini-3.5-flash-lite\",\n" +
                         "  \"input\": \""+body+"\",\n" +
                         "  \"generation_config\": {\n" +
                         "    \"thinking_level\": \"low\"\n" +
