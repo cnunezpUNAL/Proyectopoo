@@ -81,6 +81,7 @@
             </padding>
             <children>
             <ToggleButton fx:id="changeScene" mnemonicParsing="false" onAction="#changescene" text="Own Analyisis" />
+            <Button mnemonicParsing="false" onAction="#mostrarHistorial" text="Mi historial" />
                 <VBox alignment="CENTER_LEFT" spacing="5.0">
                     <children>
                         <Label text="Start Date" />

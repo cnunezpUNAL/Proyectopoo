@@ -13,13 +13,19 @@ import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.Scene;
 import javafx.stage.Popup;
+import javafx.stage.Stage;
 import org.example.logic.Stock;
 import org.example.logic.Wrapper.Https;
+import org.example.logic.bd.Consulta;
+import org.example.logic.bd.ConsultaDAO;
+import org.example.logic.bd.Sesion;
 
 import java.io.IOException;
 import java.lang.Math;
 import java.net.http.HttpResponse;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -229,10 +235,55 @@ public class HelloController{
                 }
                 lineChart.setTitle(stock.getName());
                 lineChart.setOpacity(1);
+                guardarConsulta(stock.getTicker());
 
             } catch (ApiException e) {
                 throw new RuntimeException(e);
             }
+        }
+    }
+
+    // ---------------- Base de datos: historial de consultas ----------------
+
+    private final ConsultaDAO consultaDAO = new ConsultaDAO();
+
+    // Guarda en la tabla "consultas" lo que el usuario en sesion acaba de buscar
+    private void guardarConsulta(String ticker) {
+        if (!Sesion.hayUsuario()) {
+            return;
+        }
+        Consulta consulta = new Consulta(
+                Sesion.getUsuarioActual().getId(),
+                ticker,
+                sDate.getValue(),
+                eDate.getValue(),
+                String.valueOf(choiceBox.getValue()));
+        try {
+            consultaDAO.guardar(consulta);
+        } catch (SQLException ex) {
+            System.out.println("No se pudo guardar la consulta: " + ex.getMessage());
+        }
+    }
+
+    // Boton "Mi historial": abre una ventana con las consultas del usuario
+    @FXML
+    private void mostrarHistorial(ActionEvent e) {
+        if (!Sesion.hayUsuario()) {
+            return;
+        }
+        try {
+            List<Consulta> consultas = consultaDAO.listarPorUsuario(Sesion.getUsuarioActual().getId());
+            // El ListView muestra cada objeto con toString(), que llama a describir() (polimorfismo)
+            ListView<Consulta> lista = new ListView<>();
+            lista.getItems().addAll(consultas);
+            lista.setPlaceholder(new Label("Todavia no has consultado ningun ticker."));
+
+            Stage ventana = new Stage();
+            ventana.setTitle("Historial de " + Sesion.getUsuarioActual().getNombreUsuario());
+            ventana.setScene(new Scene(lista, 480, 400));
+            ventana.show();
+        } catch (SQLException ex) {
+            new Alert(Alert.AlertType.ERROR, "No se pudo leer el historial: " + ex.getMessage()).show();
         }
     }
 

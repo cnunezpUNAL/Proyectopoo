@@ -19,6 +19,12 @@
           <artifactId>json</artifactId>
           <version>20260814</version>
       </dependency>
+      <!-- Driver JDBC de MySQL (el "conector J" del PDF de clase) -->
+      <dependency>
+          <groupId>com.mysql</groupId>
+          <artifactId>mysql-connector-j</artifactId>
+          <version>9.3.0</version>
+      </dependency>
   </dependencies>
     <build>
         <plugins>
