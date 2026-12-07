@@ -5,19 +5,16 @@ import java.util.List;
 
 /**
  * INTERFAZ: es un contrato. Dice QUE debe saber hacer un repositorio, pero no COMO.
- * Cada clase que haga "implements Repositorio" esta obligada a escribir estos metodos.
+ * Toda clase que haga "implements Repositorio" esta obligada a escribir estos metodos.
  *
- * Es GENERICA (<T>): la misma interfaz sirve para Usuario, Consulta o cualquier
- * otra clase que herede de Entidad.
+ * La <T> significa "un tipo cualquiera": UsuarioDAO la usa con Usuario
+ * y ConsultaDAO la usa con Consulta.
  */
-public interface Repositorio<T extends Entidad> {
+public interface Repositorio<T> {
 
-    /** Inserta la entidad en la base de datos y le asigna el id generado. */
-    void guardar(T entidad) throws SQLException;
+    /** Guarda un objeto como una fila nueva de la tabla. */
+    void guardar(T objeto) throws SQLException;
 
-    /** Busca por id. Devuelve null si no existe. */
-    T buscarPorId(int id) throws SQLException;
-
-    /** Devuelve todas las filas de la tabla. */
+    /** Devuelve todas las filas de la tabla como objetos. */
     List<T> listar() throws SQLException;
 }

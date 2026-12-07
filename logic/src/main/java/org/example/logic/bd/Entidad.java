@@ -9,13 +9,7 @@ public abstract class Entidad {
 
     protected int id; // protected: las clases hijas pueden usarlo directamente
 
-    // Constructor para un objeto nuevo que todavia no esta en la base de datos (id = 0)
-    protected Entidad() {
-        this.id = 0;
-    }
-
-    // Constructor para un objeto que se leyo de la base de datos (ya tiene id)
-    protected Entidad(int id) {
+    public Entidad(int id) {
         this.id = id;
     }
 
@@ -23,20 +17,16 @@ public abstract class Entidad {
         return id;
     }
 
-    // Solo los DAO (mismo paquete) le asignan el id que genera MySQL al insertar
-    void setId(int id) {
-        this.id = id;
-    }
-
     /**
-     * METODO ABSTRACTO: no tiene cuerpo. Cada clase hija esta OBLIGADA a implementarlo
-     * a su manera (Usuario y Consulta se describen distinto).
+     * METODO ABSTRACTO: no tiene cuerpo. Cada clase hija esta OBLIGADA
+     * a escribirlo a su manera (Usuario y Consulta se describen distinto).
      */
     public abstract String describir();
 
     /**
      * POLIMORFISMO: toString() llama a describir(), y se ejecuta la version
      * de la clase real del objeto (Usuario o Consulta).
+     * Por eso las listas de la interfaz grafica muestran bien cada objeto.
      */
     @Override
     public String toString() {

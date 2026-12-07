@@ -8,37 +8,33 @@ import java.util.HexFormat;
 
 /**
  * Reglas del login: registrar usuarios e iniciar sesion.
- * La GUI solo habla con esta clase; no sabe nada de SQL.
+ * La interfaz grafica solo habla con esta clase; no sabe nada de SQL.
  */
 public class ServicioLogin {
 
-    private static final int LONGITUD_MINIMA_CONTRASENA = 4;
-
     // COMPOSICION: el servicio "tiene un" DAO para hablar con la base de datos
-    private final UsuarioDAO usuarioDAO = new UsuarioDAO();
+    private UsuarioDAO usuarioDAO = new UsuarioDAO();
 
     /** Crea un usuario nuevo. Lanza CredencialesInvalidasException si los datos no sirven. */
-    public Usuario registrar(String nombreUsuario, String contrasena)
-            throws CredencialesInvalidasException, SQLException {
-        validarCampos(nombreUsuario, contrasena);
-        if (contrasena.length() < LONGITUD_MINIMA_CONTRASENA) {
-            throw new CredencialesInvalidasException(
-                    "La contrasena debe tener al menos " + LONGITUD_MINIMA_CONTRASENA + " caracteres.");
+    public Usuario registrar(String nombre, String contrasena) throws CredencialesInvalidasException, SQLException {
+        if (nombre.isBlank() || contrasena.isEmpty()) {
+            throw new CredencialesInvalidasException("Escribe usuario y contrasena.");
         }
-        if (usuarioDAO.buscarPorNombre(nombreUsuario.trim()) != null) {
-            throw new CredencialesInvalidasException("El usuario '" + nombreUsuario.trim() + "' ya existe.");
+        if (contrasena.length() < 4) {
+            throw new CredencialesInvalidasException("La contrasena debe tener al menos 4 caracteres.");
         }
-        Usuario nuevo = new Usuario(nombreUsuario.trim(), hash(contrasena));
+        if (usuarioDAO.buscarPorNombre(nombre) != null) {
+            throw new CredencialesInvalidasException("El usuario '" + nombre + "' ya existe.");
+        }
+        Usuario nuevo = new Usuario(nombre, hash(contrasena));
         usuarioDAO.guardar(nuevo);
         return nuevo;
     }
 
     /** Verifica usuario y contrasena. Si son correctos, guarda el usuario en la Sesion. */
-    public Usuario iniciarSesion(String nombreUsuario, String contrasena)
-            throws CredencialesInvalidasException, SQLException {
-        validarCampos(nombreUsuario, contrasena);
-        Usuario usuario = usuarioDAO.buscarPorNombre(nombreUsuario.trim());
-        // Se compara el hash de lo que escribio con el hash guardado; la contrasena real nunca se guarda
+    public Usuario iniciarSesion(String nombre, String contrasena) throws CredencialesInvalidasException, SQLException {
+        Usuario usuario = usuarioDAO.buscarPorNombre(nombre);
+        // Se compara el hash de lo que escribio con el hash guardado en la base de datos
         if (usuario == null || !usuario.getContrasenaHash().equals(hash(contrasena))) {
             throw new CredencialesInvalidasException("Usuario o contrasena incorrectos.");
         }
@@ -46,24 +42,18 @@ public class ServicioLogin {
         return usuario;
     }
 
-    private void validarCampos(String nombreUsuario, String contrasena) throws CredencialesInvalidasException {
-        if (nombreUsuario == null || nombreUsuario.isBlank() || contrasena == null || contrasena.isEmpty()) {
-            throw new CredencialesInvalidasException("Escribe usuario y contrasena.");
-        }
-    }
-
     /**
-     * Convierte la contrasena en un hash SHA-256 (64 caracteres hexadecimales).
-     * Es de una sola via: del hash no se puede recuperar la contrasena.
-     * MessageDigest viene incluido en Java, no hace falta ninguna libreria.
+     * Convierte la contrasena en un codigo SHA-256 de 64 caracteres.
+     * Es de una sola via: del codigo no se puede recuperar la contrasena.
+     * Asi, si alguien ve la tabla "usuarios", no ve las contrasenas reales.
      */
-    static String hash(String texto) {
+    private static String hash(String texto) {
         try {
             MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
             byte[] bytes = sha256.digest(texto.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(bytes);
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 no disponible", e); // no pasa: todo Java lo trae
+            throw new RuntimeException(e); // no pasa: todo Java trae SHA-256
         }
     }
 }

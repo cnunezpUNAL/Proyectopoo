@@ -1,8 +1,6 @@
 package org.example.logic.bd;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 /**
  * HERENCIA: una Consulta ES UNA Entidad (hereda el id).
@@ -10,38 +8,27 @@ import java.time.format.DateTimeFormatter;
  */
 public class Consulta extends Entidad {
 
-    private static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-
-    private final int usuarioId; // llave foranea: a que usuario pertenece
-    private final String ticker;
-    private final LocalDate fechaInicio;
-    private final LocalDate fechaFin;
-    private final String intervalo;
-    private final LocalDateTime fechaConsulta;
+    private int usuarioId; // llave foranea: a que usuario pertenece
+    private String ticker;
+    private LocalDate fechaInicio;
+    private LocalDate fechaFin;
+    private String intervalo;
 
     // SOBRECARGA de constructores:
 
-    // 1) Consulta nueva, que se va a guardar
+    // 1) Consulta nueva, que se va a guardar (todavia sin id)
     public Consulta(int usuarioId, String ticker, LocalDate fechaInicio, LocalDate fechaFin, String intervalo) {
-        super();
-        this.usuarioId = usuarioId;
-        this.ticker = ticker;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.intervalo = intervalo;
-        this.fechaConsulta = null;
+        this(0, usuarioId, ticker, fechaInicio, fechaFin, intervalo);
     }
 
     // 2) Consulta leida de la base de datos
-    public Consulta(int id, int usuarioId, String ticker, LocalDate fechaInicio, LocalDate fechaFin,
-                    String intervalo, LocalDateTime fechaConsulta) {
+    public Consulta(int id, int usuarioId, String ticker, LocalDate fechaInicio, LocalDate fechaFin, String intervalo) {
         super(id);
         this.usuarioId = usuarioId;
         this.ticker = ticker;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.intervalo = intervalo;
-        this.fechaConsulta = fechaConsulta;
     }
 
     public int getUsuarioId() {
@@ -64,14 +51,9 @@ public class Consulta extends Entidad {
         return intervalo;
     }
 
-    public LocalDateTime getFechaConsulta() {
-        return fechaConsulta;
-    }
-
-    // Implementacion OBLIGATORIA del metodo abstracto de Entidad (distinta a la de Usuario)
+    // Implementacion OBLIGATORIA del metodo abstracto (distinta a la de Usuario)
     @Override
     public String describir() {
-        String cuando = (fechaConsulta == null) ? "" : fechaConsulta.format(FORMATO) + "  ";
-        return cuando + ticker + "  (" + fechaInicio + " a " + fechaFin + ", " + intervalo + ")";
+        return ticker + "  del " + fechaInicio + " al " + fechaFin + "  (" + intervalo + ")";
     }
 }
