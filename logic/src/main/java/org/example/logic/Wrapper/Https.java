@@ -3,6 +3,7 @@ import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvException;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -38,7 +39,14 @@ public class Https{
               .get("text");
     }
     public static List<String[]> csvparser(String path){
-        try (CSVReader reader = new CSVReader(Files.newBufferedReader(Path.of("C:/Users/maxmi/OneDrive/Escritorio/Proyectopoo/logic/src/main/java/org/example/logic/resources/ai_student_impact_dataset.csv")))) {
+        try (CSVReader reader = new CSVReader(Files.newBufferedReader(Path.of(path)))) {
+            return reader.readAll();
+        } catch (CsvException | IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    public static List<String[]> csvparser(File path){
+        try (CSVReader reader = new CSVReader(Files.newBufferedReader(Path.of(path.toURI())))) {
             return reader.readAll();
         } catch (CsvException | IOException e) {
             throw new RuntimeException(e);
