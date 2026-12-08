@@ -10,7 +10,7 @@ import com.twelvedata.client.model.TimeSeriesItem;
 
 import java.util.List;
 
-abstract class Product {
+public abstract class Product {                             // clase abstracta: padre de stock y crypto
     protected double price;
     protected double volume;
     protected String name;
@@ -38,6 +38,8 @@ abstract class Product {
         return ticker;
     }
 
+    public abstract String getTipo();                       // metodo abstracto: cada hija lo escribe a su manera
+
     public void upToDate() throws ApiException {
         ApiClient apiClient = Twelvedata.newApiClient(CONSTANTS.apiKey);
         MarketDataApi api = new MarketDataApi(apiClient);
@@ -46,7 +48,9 @@ abstract class Product {
                 .symbol(this.ticker)
                 .build());
         this.price = Double.parseDouble(response.getClose());
-        this.volume = Double.parseDouble(response.getVolume());
+        if (response.getVolume() != null) {
+            this.volume = Double.parseDouble(response.getVolume());
+        }
         this.name = response.getName();
         this.description = response.getName();
         this.exchange = response.getExchange();

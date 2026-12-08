@@ -4,7 +4,6 @@
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.LineChart?>
 <?import javafx.scene.chart.NumberAxis?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
@@ -19,6 +18,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import org.example.gui.botones.BotonPeligro?>
+<?import org.example.gui.botones.BotonPrincipal?>
+<?import org.example.gui.botones.BotonSecundario?>
 
 <BorderPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.gui.HelloController">
 
@@ -29,18 +31,13 @@
                     <menus>
                         <Menu mnemonicParsing="false" text="File">
                             <items>
-                        <MenuItem fx:id="fileopener" mnemonicParsing="false" onAction="#filechoosing" text="Open" />
-                                <MenuItem mnemonicParsing="false" text="Close" />
-                            </items>
-                        </Menu>
-                        <Menu mnemonicParsing="false" text="Edit">
-                            <items>
-                                <MenuItem mnemonicParsing="false" text="Delete" />
+                                <MenuItem fx:id="fileopener" mnemonicParsing="false" onAction="#filechoosing" text="Open" />
+                                <MenuItem mnemonicParsing="false" onAction="#salir" text="Close" />
                             </items>
                         </Menu>
                         <Menu mnemonicParsing="false" text="Help">
                             <items>
-                                <MenuItem mnemonicParsing="false" text="About" />
+                                <MenuItem mnemonicParsing="false" onAction="#acercaDe" text="About" />
                             </items>
                         </Menu>
                     </menus>
@@ -55,7 +52,7 @@
                               <ChoiceBox fx:id="choiceBox" prefWidth="150.0" />
                      </children>
                   </AnchorPane>
-                  <ToggleButton fx:id="changeScene" mnemonicParsing="false" onAction="#changescene" text="Own Analyisis" />
+                  <ToggleButton fx:id="changeScene" minWidth="-Infinity" mnemonicParsing="false" onAction="#changescene" text="Own Analysis" />
                     </children>
                 </HBox>
             </children>
@@ -81,11 +78,14 @@
     </center>
 
     <bottom>
-        <HBox fx:id="downBar" alignment="CENTER" spacing="60.0">
+        <HBox fx:id="downBar" alignment="CENTER" spacing="25.0">
             <padding>
                 <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
             </padding>
             <children>
+            <BotonPeligro mnemonicParsing="false" onAction="#cerrarSesion" text="Cerrar sesion" />
+            <BotonSecundario mnemonicParsing="false" onAction="#mostrarHistorial" text="Mi historial" />
+            <ToggleButton fx:id="indicadores" minWidth="-Infinity" mnemonicParsing="false" onAction="#cambiarIndicadores" text="Indicadores" />
                 <VBox alignment="CENTER_LEFT" spacing="5.0">
                     <children>
                         <Label text="Start Date" />
@@ -103,13 +103,13 @@
                         <Label fx:id="label" text="Enter your ticker" />
                         <HBox spacing="10.0">
                             <children>
-                                <TextField fx:id="textfield" prefHeight="25.0" prefWidth="286.0" promptText="enter smth" />
-                                <Button fx:id="submit" mnemonicParsing="false" onAction="#toSubmit" text="Submit" />
+                                <TextField fx:id="textfield" prefHeight="25.0" prefWidth="286.0" promptText="ej: AAPL o BTC/USD" />
+                                <BotonPrincipal fx:id="submit" mnemonicParsing="false" onAction="#toSubmit" text="Submit" />
                             </children>
                         </HBox>
                     </children>
                 </VBox>
-            <Button fx:id="myboton" mnemonicParsing="false" onAction="#chat" text="Ask..." />
+            <BotonPrincipal fx:id="myboton" mnemonicParsing="false" onAction="#chat" text="Ask..." />
             </children>
         </HBox>
     </bottom>
