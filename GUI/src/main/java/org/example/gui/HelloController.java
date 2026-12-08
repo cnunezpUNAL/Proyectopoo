@@ -3,20 +3,23 @@ package org.example.gui;
 import com.twelvedata.client.ApiException;
 import com.twelvedata.client.model.IntervalEnum;
 import com.twelvedata.client.model.TimeSeriesItem;
+import javafx.beans.Observable;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
+import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
 import javafx.stage.Popup;
+import javafx.stage.Window;
 import org.example.logic.Stock;
 import org.example.logic.Wrapper.Https;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.Math;
 import java.net.http.HttpResponse;
@@ -27,6 +30,8 @@ import java.util.List;
 
 public class HelloController{
 
+    abstract class Chart{}
+
     private static double f(double x){
         return Math.sin(x);
     }
@@ -34,6 +39,11 @@ public class HelloController{
     private static double g(double x){
         return Math.cos(x);
     }
+
+    @FXML
+    HBox downBar;
+
+    private ObservableList<Node> stockSetUp;
 
     @FXML
     LineChart<String,Number> lineChart;
@@ -69,6 +79,9 @@ public class HelloController{
 
     @FXML
     TextField AITF;
+
+    @FXML
+    ScatterChart scatterChart;
 
     private HBox bubble(String str){
         HBox myBubble = new HBox();
@@ -113,8 +126,11 @@ public class HelloController{
 
     @FXML
     private void initialize(){
+        stockSetUp = FXCollections.observableArrayList(downBar.getChildren());
+        scatterChart = new ScatterChart<>(new NumberAxis(),new NumberAxis());
+        scatterChart.setTitle("hola");
         myVbox.setPadding(new Insets(5,3,5,15));
-        myVbox.getChildren().add(bubble("hola negros"));
+        myVbox.getChildren().add(bubble("Hola"));
         changeScene.setSelected(false);
         eDate.setValue(LocalDate.now());
         sDate.setEditable(false);
@@ -125,13 +141,22 @@ public class HelloController{
         lineChart.setTitle("Testing Area");
         XYChart.Series series = new XYChart.Series();
         XYChart.Series series2 = new XYChart.Series();
+        XYChart.Series series3 = new XYChart.Series();
         double t =-(Math.PI);
         for( int i = 0; i < 100; i++ ){
             t=t+0.1;
             series.getData().add(new XYChart.Data(String.valueOf(t), f(t)));
+            series3.getData().add(new XYChart.Data(t, f(t)));
             if(t==Math.round(t)){
             series2.getData().add(new XYChart.Data(String.valueOf(t), g(t)));}
         }
+        scatterChart.getData().add(series3);
+        AnchorPane.setBottomAnchor(scatterChart,0.0);
+        AnchorPane.setTopAnchor(scatterChart,0.0);
+        AnchorPane.setLeftAnchor(scatterChart,0.0);
+        AnchorPane.setRightAnchor(scatterChart,44.0);
+        scatterChart.setPrefWidth(lineChart.getPrefWidth());
+        scatterChart.setPrefHeight(lineChart.getPrefHeight());
         lineChart.setCreateSymbols(true);
         lineChart.getData().add(series2);
         lineChart.getData().add(series);
@@ -160,11 +185,18 @@ public class HelloController{
     private void changescene(ActionEvent e){
         ToggleButton btn =(ToggleButton)e.getSource();
         Boolean b = btn.isSelected();
-        Node pepe = (Node)canvas.getChildren().getFirst();
-        if(b){
-        pepe.setOpacity(0);}
+        if(b) {
+            canvas.getChildren().remove(lineChart);
+            canvas.getChildren().add(scatterChart);
+            downBar.getChildren().removeAll(stockSetUp);
+            FileChooser chooser = new FileChooser();
+            Window window = ((Node) e.getSource()).getScene().getWindow();
+            File file = chooser.showOpenDialog(window);
+        }//Escena 2
         else {
-            pepe.setOpacity(1);
+            canvas.getChildren().remove(scatterChart);
+            canvas.getChildren().add(lineChart);
+            downBar.getChildren().setAll(stockSetUp);
         }
     }
     private void changescene2(ActionEvent e){

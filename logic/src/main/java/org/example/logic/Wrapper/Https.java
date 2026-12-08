@@ -1,4 +1,6 @@
 package org.example.logic.Wrapper;
+import com.opencsv.CSVReader;
+import com.opencsv.exceptions.CsvException;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -6,6 +8,9 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 public class Https{
    public static HttpResponse<String> post(String body) throws IOException, InterruptedException {
@@ -31,5 +36,12 @@ public class Https{
               .getJSONArray("content")
               .getJSONObject(0)
               .get("text");
+    }
+    public static List<String[]> csvparser(String path){
+        try (CSVReader reader = new CSVReader(Files.newBufferedReader(Path.of("C:/Users/maxmi/OneDrive/Escritorio/Proyectopoo/logic/src/main/java/org/example/logic/resources/ai_student_impact_dataset.csv")))) {
+            return reader.readAll();
+        } catch (CsvException | IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
