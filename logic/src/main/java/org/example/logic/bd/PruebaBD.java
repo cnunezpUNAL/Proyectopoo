@@ -5,14 +5,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Probador por consola (como TesterConexion y PruebaMySQL del PDF de clase).
- * En IntelliJ: clic en el boton verde junto a main para comprobar que MySQL responde.
- */
 public class PruebaBD {
 
     public static void main(String[] args) {
-        // 1- Probar la conexion
         try (Connection con = Conexion.conectar()) {
             System.out.println("Conexion exitosa a la base: " + con.getCatalog());
         } catch (SQLException e) {
@@ -22,17 +17,13 @@ public class PruebaBD {
         }
 
         try {
-            // 2- POLIMORFISMO CON INTERFAZ: la variable es del tipo de la interfaz (Repositorio),
-            //    el objeto real es un DAO concreto.
-            Repositorio<Usuario> repoUsuarios = new UsuarioDAO();
+            Repositorio<Usuario> repoUsuarios = new UsuarioDAO();   // polimorfismo: variable de la interfaz, objeto del dao
             Repositorio<Consulta> repoConsultas = new ConsultaDAO();
 
-            // 3- POLIMORFISMO CON HERENCIA: una sola lista de Entidad con usuarios Y consultas.
             List<Entidad> todo = new ArrayList<>();
             todo.addAll(repoUsuarios.listar());
             todo.addAll(repoConsultas.listar());
 
-            // describir() se ejecuta segun la clase real de cada objeto
             for (Entidad e : todo) {
                 System.out.println(e.describir());
             }

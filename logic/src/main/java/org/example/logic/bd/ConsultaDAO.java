@@ -9,12 +9,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * DAO de la tabla "consultas".
- * IMPLEMENTS: cumple el mismo contrato que UsuarioDAO (Repositorio), pero para Consulta.
- * Mismos metodos (guardar, listar), distinto SQL por dentro: eso es POLIMORFISMO.
- */
-public class ConsultaDAO implements Repositorio<Consulta> {
+public class ConsultaDAO implements Repositorio<Consulta> { // aqui esta el sql de la tabla consultas
 
     @Override
     public void guardar(Consulta consulta) throws SQLException {
@@ -43,7 +38,6 @@ public class ConsultaDAO implements Repositorio<Consulta> {
         return lista;
     }
 
-    /** Metodo propio: solo las consultas de un usuario (aqui se usa la llave foranea). */
     public List<Consulta> listarPorUsuario(int usuarioId) throws SQLException {
         List<Consulta> lista = new ArrayList<>();
         try (Connection con = Conexion.conectar()) {
@@ -58,7 +52,6 @@ public class ConsultaDAO implements Repositorio<Consulta> {
         return lista;
     }
 
-    // Convierte la fila actual del ResultSet en un objeto Consulta
     private Consulta crearConsulta(ResultSet rs) throws SQLException {
         return new Consulta(
                 rs.getInt("id"),

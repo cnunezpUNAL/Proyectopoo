@@ -7,28 +7,29 @@ OPP University Project focused on exploratory data analysis powered by machine-l
 
 - **Login y registro** de usuarios guardados en MySQL. Las contrasenas se guardan como hash SHA-256, nunca en texto plano.
 - **Grafica de precios** de acciones (ej. `AAPL`) y criptomonedas (ej. `BTC/USD`) con datos de Twelve Data, eligiendo fechas e intervalo.
-- **Own Analysis:** dibuja sobre la grafica una media movil (5) y una linea de tendencia (regresion lineal).
+- **Indicadores:** dibuja sobre la grafica una media movil (5) y una linea de tendencia (regresion lineal).
 - **Mi historial:** cada busqueda se guarda en la base de datos y se puede consultar.
+- **Own Analysis (archivos CSV):** cambia a una segunda pantalla. En **File > Open** se escoge un `.csv`, luego **Scatter** (puntos) o **Line** (linea), se elige la columna del eje X y la del eje Y, y **Visualize** dibuja la grafica. Al hacer clic en un punto se ven sus valores. Hay un archivo de ejemplo en `logic/src/main/java/org/example/logic/resources/ai_student_impact_dataset.csv`.
 - **Asistente de IA** (Gemini) en el panel derecho.
-- Mensajes de error en pantalla (ticker invalido o sin datos), boton **Cerrar sesion** y menu File > Close / Help > About.
+- Mensajes de error en pantalla (ticker invalido o sin datos), boton **Cerrar sesion** y menu File > Open / Close y Help > About.
 
 ## Programacion orientada a objetos
 
 | Concepto | Donde esta |
 |---|---|
-| **Herencia** | `Stock` y `Crypto` extends `Product` · `Usuario` y `Consulta` extends `Entidad` · `BotonPrincipal`, `BotonSecundario` y `BotonPeligro` extends `BotonApp` (que extends `Button` de JavaFX) · `CredencialesInvalidasException` extends `Exception` · `HelloApplication` extends `Application` |
-| **Clases abstractas** | `Product` (`getTipo()`), `Entidad` (`describir()`), `BotonApp` (`getColor()`) |
+| **Herencia** | `Stock` y `Crypto` extends `Product` · `Usuario` y `Consulta` extends `Entidad` · `GraficoDispersion` y `GraficoLinea` extends `GraficoCSV` · `BotonPrincipal`, `BotonSecundario` y `BotonPeligro` extends `BotonApp` (que extends `Button` de JavaFX) · `CredencialesInvalidasException` extends `Exception` · `HelloApplication` extends `Application` |
+| **Clases abstractas** | `Product` (`getTipo()`), `Entidad` (`describir()`), `GraficoCSV` (`getNombre()`), `BotonApp` (`getColor()`) |
 | **Interfaces** | `Indicador` (implementada por `MediaMovil` y `Tendencia`) · `Repositorio<T>` (implementada por `UsuarioDAO` y `ConsultaDAO`) |
-| **Polimorfismo** | `Product producto = new Crypto(...)` o `new Stock(...)` en `HelloController` · arreglo `Indicador[]` que dibuja cada indicador a su manera · `Repositorio<Usuario> r = new UsuarioDAO()` y `List<Entidad>` en `PruebaBD` |
-| **Sobrecarga** | dos constructores en `Usuario` y en `Consulta` |
+| **Polimorfismo** | `Product producto = new Crypto(...)` o `new Stock(...)` en `HelloController` · `GraficoCSV grafico = new GraficoDispersion()` o `new GraficoLinea()` segun el boton Scatter o Line · arreglo `Indicador[]` que dibuja cada indicador a su manera · `Repositorio<Usuario> r = new UsuarioDAO()` y `List<Entidad>` en `PruebaBD` |
+| **Sobrecarga** | dos constructores en `Usuario` y en `Consulta` · `LectorCSV.leer(String)` y `LectorCSV.leer(File)` |
 | **Encapsulamiento** | atributos `private`/`protected` con getters en las clases de `logic` |
 | **Base de datos** | MySQL con JDBC: `Conexion`, `UsuarioDAO`, `ConsultaDAO` (paquete `logic/bd`) |
 | **Interfaz grafica** | JavaFX con FXML: `login-view.fxml`, `hello-view.fxml`, `LoginController`, `HelloController` |
 
 ## Estructura del proyecto
 
-- `logic/`: la logica. Productos (`Product`, `Stock`, `Crypto`), indicadores (`analisis/`), base de datos y login (`bd/`) y el cliente del chat de IA (`Wrapper/Https`).
-- `GUI/`: la interfaz grafica en JavaFX. Pantallas `.fxml`, controladores y botones (`botones/`).
+- `logic/`: la logica. Productos (`Product`, `Stock`, `Crypto`), indicadores y lector de CSV (`analisis/`), base de datos y login (`bd/`) y el cliente del chat de IA (`Wrapper/Https`).
+- `GUI/`: la interfaz grafica en JavaFX. Pantallas `.fxml`, controladores, botones (`botones/`) y graficas de CSV (`graficos/`).
 - `demo/`: prototipos de prueba.
 - `database/esquema.sql`: crea la base de datos y sus tablas.
 - `docs/diagrama-clases.drawio`: diagrama de clases.
@@ -52,4 +53,8 @@ OPP University Project focused on exploratory data analysis powered by machine-l
 
 ## Diagrama de clases
 
-Esta en `docs/diagrama-clases.drawio` (abrir con app.diagrams.net o la extension "Draw.io Integration" de VS Code). Tiene 3 paginas: productos e indicadores, base de datos y login, e interfaz grafica.
+Esta en `docs/diagrama-clases.drawio` (abrir con app.diagrams.net o la extension "Draw.io Integration" de VS Code). Tiene 4 paginas: productos e indicadores, base de datos y login, interfaz grafica, y analisis de CSV.
+
+## Librerias
+
+Maven las descarga solas: `twelvedata-java` (precios), `json` (respuesta de Gemini), `mysql-connector-j` (base de datos), `opencsv` (lectura de archivos CSV) y JavaFX (interfaz).

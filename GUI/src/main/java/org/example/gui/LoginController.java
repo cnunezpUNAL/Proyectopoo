@@ -14,10 +14,6 @@ import org.example.logic.bd.Usuario;
 import java.io.IOException;
 import java.sql.SQLException;
 
-/**
- * Controlador de login-view.fxml.
- * Solo se encarga de la pantalla: las reglas del login estan en ServicioLogin (modulo logic).
- */
 public class LoginController {
 
     @FXML
@@ -35,15 +31,12 @@ public class LoginController {
     private void ingresar(ActionEvent event) {
         try {
             servicioLogin.iniciarSesion(usuarioField.getText(), contrasenaField.getText());
-            // Login correcto: cambiamos esta misma ventana a la pantalla principal
             Stage ventana = (Stage) ((Node) event.getSource()).getScene().getWindow();
             HelloApplication.mostrarPantallaPrincipal(ventana);
         } catch (CredencialesInvalidasException e) {
-            // Error "esperado" del login (clase de excepcion propia)
             mostrarError(e.getMessage());
             contrasenaField.clear();
         } catch (SQLException e) {
-            // Error de la base de datos (MySQL apagado, tabla inexistente, etc.)
             mostrarError("No se pudo conectar a la base de datos. Esta MySQL encendido?");
             e.printStackTrace();
         } catch (IOException e) {

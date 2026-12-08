@@ -3,30 +3,37 @@ package org.example.gui;
 import com.twelvedata.client.model.IntervalEnum;
 import com.twelvedata.client.model.TimeSeriesItem;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
+import javafx.scene.Scene;
+import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.scene.Scene;
+import javafx.stage.FileChooser;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
+import org.example.gui.botones.BotonPrincipal;
+import org.example.gui.botones.BotonSecundario;
+import org.example.gui.graficos.GraficoCSV;
+import org.example.gui.graficos.GraficoDispersion;
+import org.example.gui.graficos.GraficoLinea;
 import org.example.logic.Crypto;
 import org.example.logic.Product;
 import org.example.logic.Stock;
 import org.example.logic.Wrapper.Https;
 import org.example.logic.analisis.Indicador;
+import org.example.logic.analisis.LectorCSV;
 import org.example.logic.analisis.MediaMovil;
 import org.example.logic.analisis.Tendencia;
 import org.example.logic.bd.Consulta;
 import org.example.logic.bd.ConsultaDAO;
 import org.example.logic.bd.Sesion;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.sql.SQLException;
@@ -44,8 +51,25 @@ public class HelloController{
         return Math.cos(x);
     }
 
+    private ObservableList<Node> scatterSetUp = FXCollections.observableArrayList();
+
+    @FXML
+    MenuItem fileopener;
+
+    @FXML
+    AnchorPane upperBar;
+
+    private ObservableList<Node> upperStockSetUp;
+
+    @FXML
+    HBox downBar;
+
+    private ObservableList<Node> lowerStockSetUp;
+
     @FXML
     LineChart<String,Number> lineChart;
+
+    ChoiceBox choiceBoxX;
 
     @FXML
     Label label;
@@ -68,6 +92,9 @@ public class HelloController{
     ToggleButton changeScene;
 
     @FXML
+    ToggleButton indicadores;
+
+    @FXML
     AnchorPane canvas;
 
     @FXML
@@ -78,6 +105,10 @@ public class HelloController{
 
     @FXML
     TextField AITF;
+
+    ChoiceBox choiceBox1;
+
+    private GraficoCSV grafico = new GraficoDispersion();
 
     private HBox bubble(String str){
         HBox myBubble = new HBox();
@@ -115,9 +146,79 @@ public class HelloController{
         AITF.clear();
     }
 
+    void drawChart(GraficoCSV nuevo, List<String[]> data) {
+        if (data == null || data.size() < 2) {
+            grafico.getGrafica().setTitle("El archivo está vacío o no es válido");
+            return;
+        }
+        canvas.getChildren().remove(grafico.getGrafica());
+        grafico = nuevo;                                    // polimorfismo: puede ser dispersion o linea
+        grafico.getGrafica().setTitle("Elige una columna para cada eje");
+        canvas.getChildren().add(grafico.getGrafica());
+
+        if (choiceBoxX != null && upperBar.getChildren().contains(choiceBoxX)) {
+            if (choiceBoxX.getValue() != null && choiceBox1.getValue() != null) {
+                tosubmit(data);
+            }
+            return;
+        }
+        choiceBoxX = new ChoiceBox<>(FXCollections.observableArrayList(data.getFirst()));
+        choiceBox1 = new ChoiceBox<>(FXCollections.observableArrayList(data.getFirst()));
+        choiceBoxX.setLayoutX(205);
+        choiceBox1.setLayoutX(465);
+        upperBar.getChildren().add(choiceBoxX);
+        upperBar.getChildren().add(choiceBox1);
+        Button vizbtn = new BotonPrincipal();
+        vizbtn.setText("Visualize");
+        vizbtn.setLayoutX(675);
+        Label l1 = new Label("X AXIS");
+        Label l2 = new Label("Y AXIS");
+        l1.setLayoutX(160);
+        l2.setLayoutX(420);
+        upperBar.getChildren().addAll(l1, l2,vizbtn);
+        vizbtn.setOnAction( (event) -> tosubmit(data));
+    }
+
+    void tosubmit(List<String[]> data){
+        if (choiceBoxX.getValue() == null || choiceBox1.getValue() == null) {
+            grafico.getGrafica().setTitle("Elige una columna para cada eje");
+            return;
+        }
+        int x = choiceBoxX.getSelectionModel().getSelectedIndex();
+        int y = choiceBox1.getSelectionModel().getSelectedIndex();
+        grafico.dibujar(data, x, y);                        // cada grafica se dibuja a su manera
+    }
+
+    @FXML
+    private File filechoosing(ActionEvent e){
+        FileChooser chooser = new FileChooser();
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV", "*.csv"));
+        File file = chooser.showOpenDialog(canvas.getScene().getWindow());
+        if (file == null) return null;
+
+        List<String[]> data = LectorCSV.leer(file);
+        upperBar.getChildren().clear();
+        grafico.getGrafica().getData().clear();
+        grafico.getGrafica().setTitle(file.getName());
+
+        Button scatterbtn = new BotonSecundario();
+        Button linebtn = new BotonSecundario();
+        scatterbtn.setText("Scatter");
+        linebtn.setText("Line");
+        scatterbtn.setLayoutX(65.0);
+        upperBar.getChildren().addAll(scatterbtn, linebtn);
+        scatterbtn.setOnAction(event -> drawChart(new GraficoDispersion(), data));
+        linebtn.setOnAction(event -> drawChart(new GraficoLinea(), data));
+        return file;
+    }
+
 
     @FXML
     private void initialize(){
+        upperStockSetUp = FXCollections.observableArrayList(upperBar.getChildren());
+        lowerStockSetUp = FXCollections.observableArrayList(downBar.getChildren());
+        grafico.getGrafica().setTitle("Abre un archivo CSV en File > Open");
+        fileopener.setDisable(true);
         myVbox.setPadding(new Insets(5,3,5,15));
         myVbox.getChildren().add(bubble("Hola, soy el asistente de IA. Preguntame lo que quieras."));
         changeScene.setSelected(false);
@@ -130,13 +231,16 @@ public class HelloController{
         lineChart.setTitle("Testing Area");
         XYChart.Series series = new XYChart.Series();
         XYChart.Series series2 = new XYChart.Series();
+        XYChart.Series series3 = new XYChart.Series();
         double t =-(Math.PI);
         for( int i = 0; i < 100; i++ ){
             t=t+0.1;
             series.getData().add(new XYChart.Data(String.valueOf(t), f(t)));
+            series3.getData().add(new XYChart.Data(t, f(t)));
             if(t==Math.round(t)){
             series2.getData().add(new XYChart.Data(String.valueOf(t), g(t)));}
         }
+        grafico.getGrafica().getData().add(series3);
         lineChart.setCreateSymbols(true);
         lineChart.getData().add(series2);
         lineChart.getData().add(series);
@@ -147,22 +251,39 @@ public class HelloController{
         lineChart.setAnimated(false);
         lineChart.setOpacity(1);
     }
-    // ---------------- Own Analysis: indicadores sobre la grafica ----------------
 
-    // POLIMORFISMO: un arreglo del tipo de la INTERFAZ con objetos de clases distintas
-    private Indicador[] indicadores = { new MediaMovil(5), new Tendencia() };
+    @FXML
+    private void changescene(ActionEvent e){
+        ToggleButton btn = (ToggleButton) e.getSource();
+        if (btn.isSelected()) {
+            canvas.getChildren().remove(lineChart);
+            if (!canvas.getChildren().contains(grafico.getGrafica()))
+                canvas.getChildren().add(grafico.getGrafica());
+            downBar.getChildren().removeAll(lowerStockSetUp);
+            upperBar.getChildren().setAll(scatterSetUp);
+            fileopener.setDisable(false);
+        } else {
+            scatterSetUp = FXCollections.observableArrayList(upperBar.getChildren());
+            canvas.getChildren().remove(grafico.getGrafica());
+            if (!canvas.getChildren().contains(lineChart))
+                canvas.getChildren().add(lineChart);
+            downBar.getChildren().setAll(lowerStockSetUp);
+            upperBar.getChildren().setAll(upperStockSetUp);
+            fileopener.setDisable(true);
+        }
+    }
 
-    // Datos de la ultima busqueda (del mas viejo al mas nuevo), para calcular los indicadores
+    private Indicador[] listaIndicadores = { new MediaMovil(5), new Tendencia() };   // polimorfismo: arreglo de la interfaz con clases distintas
+
     private String[] fechas = new String[0];
     private double[] precios = new double[0];
 
-    // Boton "Own Analysis": si esta presionado dibuja los indicadores, si no los quita
     @FXML
-    private void changescene(ActionEvent e){
-        if (precios.length == 0) { // todavia no se ha buscado ningun ticker
+    private void cambiarIndicadores(ActionEvent e){
+        if (precios.length == 0) {
             return;
         }
-        if (changeScene.isSelected()) {
+        if (indicadores.isSelected()) {
             dibujarIndicadores();
         } else {
             quitarIndicadores();
@@ -171,9 +292,8 @@ public class HelloController{
 
     private void dibujarIndicadores() {
         quitarIndicadores();
-        for (Indicador indicador : indicadores) {
-            // Aqui no sabemos si es MediaMovil o Tendencia: cada uno calcula a su manera
-            double[] valores = indicador.calcular(precios);
+        for (Indicador indicador : listaIndicadores) {
+            double[] valores = indicador.calcular(precios); // cada indicador calcula a su manera
 
             XYChart.Series<String, Number> serie = new XYChart.Series<>();
             serie.setName(indicador.getNombre());
@@ -182,7 +302,6 @@ public class HelloController{
             }
             lineChart.getData().add(serie);
 
-            // Ocultar los puntos para que se vea solo la linea
             for (XYChart.Data<String, Number> punto : serie.getData()) {
                 if (punto.getNode() != null) {
                     punto.getNode().setVisible(false);
@@ -191,12 +310,12 @@ public class HelloController{
         }
     }
 
-    // Deja en la grafica solo la primera serie (el precio)
     private void quitarIndicadores() {
         while (lineChart.getData().size() > 1) {
             lineChart.getData().remove(1);
         }
     }
+
     @FXML
     private void toSubmit(ActionEvent event){
         if(textfield.getText().isEmpty());
@@ -204,12 +323,10 @@ public class HelloController{
             label.setText(textfield.getText().toUpperCase());
             textfield.clear();
             try {
-                // POLIMORFISMO: la variable es del tipo de la clase PADRE (Product),
-                // el objeto real es una accion o una criptomoneda segun lo que se escribio.
-                Product producto;
-                if (label.getText().contains("/")) { // ej: BTC/USD
+                Product producto;                           // polimorfismo: variable del padre, objeto de la hija
+                if (label.getText().contains("/")) {
                     producto = new Crypto(label.getText());
-                } else {                              // ej: AAPL
+                } else {
                     producto = new Stock(label.getText());
                 }
                 List<TimeSeriesItem> list = producto.history(sDate.getValue().atTime(LocalTime.of(9,30)).toString(),eDate.getValue().atTime(LocalTime.of(16,0)).toString(),(IntervalEnum) choiceBox.getValue());
@@ -231,7 +348,6 @@ public class HelloController{
                     min = (Double.parseDouble(item.getClose())<min)? Double.parseDouble(item.getClose()): min;
                     max = (Double.parseDouble(item.getClose())>max)? Double.parseDouble(item.getClose()): max;
                     series.getData().add(new XYChart.Data(item.getDatetime().substring(0,item.getDatetime().lastIndexOf(":")), Double.parseDouble(item.getClose())));
-                    // se guardan para los indicadores de "Own Analysis"
                     fechas[k] = item.getDatetime().substring(0,item.getDatetime().lastIndexOf(":"));
                     precios[k] = Double.parseDouble(item.getClose());
                     k++;
@@ -269,11 +385,10 @@ public class HelloController{
                         });
                     }
                 }
-                // getTipo() responde "Accion" o "Criptomoneda" segun la clase real del objeto
-                lineChart.setTitle(producto.getName() + " (" + producto.getTipo() + ")");
+                lineChart.setTitle(producto.getName() + " (" + producto.getTipo() + ")");   // gettipo cambia segun la clase real
                 lineChart.setOpacity(1);
                 guardarConsulta(producto.getTicker());
-                if (changeScene.isSelected()) {
+                if (indicadores.isSelected()) {
                     dibujarIndicadores();
                 }
 
@@ -283,7 +398,6 @@ public class HelloController{
         }
     }
 
-    // Muestra una ventanita de error
     private void mostrarError(String mensaje) {
         Alert alerta = new Alert(Alert.AlertType.ERROR);
         alerta.setTitle("Error");
@@ -292,9 +406,6 @@ public class HelloController{
         alerta.showAndWait();
     }
 
-    // ---------------- Cerrar sesion y menu ----------------
-
-    // Boton "Cerrar sesion": olvida al usuario y vuelve a la pantalla de login
     @FXML
     private void cerrarSesion(ActionEvent e) {
         Sesion.cerrar();
@@ -306,28 +417,23 @@ public class HelloController{
         }
     }
 
-    // Menu File > Close: cierra la aplicacion
     @FXML
     private void salir() {
         Platform.exit();
     }
 
-    // Menu Help > About: informacion del proyecto
     @FXML
     private void acercaDe() {
         Alert info = new Alert(Alert.AlertType.INFORMATION);
         info.setTitle("Acerca de");
         info.setHeaderText("Proyecto POO");
-        info.setContentText("Analisis de acciones y criptomonedas con login, base de datos MySQL "
-                + "e inteligencia artificial.\nProyecto de Programacion Orientada a Objetos.");
+        info.setContentText("Analisis de acciones y criptomonedas con login, base de datos MySQL, "
+                + "analisis de archivos CSV e inteligencia artificial.\nProyecto de Programacion Orientada a Objetos.");
         info.showAndWait();
     }
 
-    // ---------------- Base de datos: historial de consultas ----------------
-
     private final ConsultaDAO consultaDAO = new ConsultaDAO();
 
-    // Guarda en la tabla "consultas" lo que el usuario en sesion acaba de buscar
     private void guardarConsulta(String ticker) {
         if (!Sesion.hayUsuario()) {
             return;
@@ -345,7 +451,6 @@ public class HelloController{
         }
     }
 
-    // Boton "Mi historial": abre una ventana con las consultas del usuario
     @FXML
     private void mostrarHistorial(ActionEvent e) {
         if (!Sesion.hayUsuario()) {
@@ -353,9 +458,8 @@ public class HelloController{
         }
         try {
             List<Consulta> consultas = consultaDAO.listarPorUsuario(Sesion.getUsuarioActual().getId());
-            // El ListView muestra cada objeto con toString(), que llama a describir() (polimorfismo)
             ListView<Consulta> lista = new ListView<>();
-            lista.getItems().addAll(consultas);
+            lista.getItems().addAll(consultas);             // el listview usa tostring, que llama a describir
             lista.setPlaceholder(new Label("Todavia no has consultado ningun ticker."));
 
             Stage ventana = new Stage();
@@ -366,8 +470,4 @@ public class HelloController{
             new Alert(Alert.AlertType.ERROR, "No se pudo leer el historial: " + ex.getMessage()).show();
         }
     }
-
-
-
-
 }

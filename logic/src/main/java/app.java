@@ -1,3 +1,6 @@
+import com.opencsv.CSVParser;
+import com.opencsv.CSVReader;
+import com.opencsv.exceptions.CsvException;
 import com.twelvedata.client.ApiClient;
 import com.twelvedata.client.ApiException;
 import com.twelvedata.client.Twelvedata;
@@ -12,40 +15,26 @@ import org.example.logic.Wrapper.Https;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
 public class app {
     public static void main(String[] args) throws ApiException, IOException, InterruptedException {
-        System.out.println(Https.response(Https.post("Cual es la Capital de Colombia")));
-        //String ticker1 = scanner.next().toUpperCase();
-        //Stock stock1 = new Stock(ticker1);
-        //System.out.println(stock1.history().get(0).getClose());
-        /*
-        ApiClient client = Twelvedata.newApiClient(org.example.logic.CONSTANTS.apiKey); // defaults to System.getenv("TWELVEDATA_API_KEY")
-        MarketDataApi api = new MarketDataApi(client);
-
-        try {
-            GetTimeSeries200Response response = api.getTimeSeries(
-                    MarketDataApi.APIGetTimeSeriesRequest.newBuilder()
-                            .interval(IntervalEnum._1DAY)
-                            .symbol(ticker)
-                            .outputsize(30L)
-                            .build()
-            );
-            List<TimeSeriesItem> parsed =response.getValues();
-            System.out.println(ticker+": \n");
-            for (TimeSeriesItem item : parsed) {
-                System.out.println(item.getClose() + " - " + item.getDatetime());
+        try (CSVReader reader = new CSVReader(Files.newBufferedReader(Path.of("C:/Users/maxmi/OneDrive/Escritorio/Proyectopoo/logic/src/main/java/org/example/logic/resources/ai_student_impact_dataset.csv")))) {
+            List<String[]> allRows = reader.readAll();
+            for(int i=0; i<allRows.size(); i++) {
+                System.out.println();
+                for(int j = 0; j < allRows.getFirst().length; j++)
+                    System.out.printf(allRows.get(i)[j]+" ");
             }
-
-        } catch (TwelvedataApiException e) {
-            System.err.println("API error [" + e.getStatusCode() + "]: " + e.getMessage());
-        } catch (Exception e) {
-            System.err.println("Unexpected error: " + e);
+        } catch (CsvException e) {
+            throw new RuntimeException(e);
         }
-
-    }*/}
+    }
 }

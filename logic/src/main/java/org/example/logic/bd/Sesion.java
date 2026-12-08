@@ -1,12 +1,8 @@
 package org.example.logic.bd;
 
-/**
- * Recuerda que usuario inicio sesion, para que cualquier pantalla pueda saberlo.
- * Todo es STATIC: hay una sola sesion para toda la aplicacion.
- */
 public final class Sesion {
 
-    private static Usuario usuarioActual;
+    private static Usuario usuarioActual;                   // static: una sola sesion para toda la app
 
     private Sesion() {
     }

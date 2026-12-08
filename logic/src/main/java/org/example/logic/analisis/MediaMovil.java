@@ -1,12 +1,8 @@
 package org.example.logic.analisis;
 
-/**
- * IMPLEMENTS Indicador: la media movil es el promedio de los ultimos N precios.
- * Suaviza la grafica para ver mejor hacia donde va el precio.
- */
-public class MediaMovil implements Indicador {
+public class MediaMovil implements Indicador {              // promedio de los ultimos n precios
 
-    private int dias; // cuantos precios se promedian
+    private int dias;
 
     public MediaMovil(int dias) {
         this.dias = dias;
@@ -22,7 +18,6 @@ public class MediaMovil implements Indicador {
         double[] resultado = new double[precios.length];
 
         for (int i = 0; i < precios.length; i++) {
-            // Al principio todavia no hay "dias" precios: se promedian los que haya
             int inicio = Math.max(0, i - dias + 1);
 
             double suma = 0;

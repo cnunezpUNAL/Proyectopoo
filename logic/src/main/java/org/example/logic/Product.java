@@ -10,12 +10,7 @@ import com.twelvedata.client.model.TimeSeriesItem;
 
 import java.util.List;
 
-/**
- * CLASE ABSTRACTA: un producto financiero cualquiera (accion, criptomoneda...).
- * Tiene todo lo comun: precio, nombre, ticker, y sabe pedir sus datos a Twelve Data.
- * Las clases hijas (Stock, Crypto) HEREDAN todo esto.
- */
-public abstract class Product {
+public abstract class Product {                             // clase abstracta: padre de stock y crypto
     protected double price;
     protected double volume;
     protected String name;
@@ -43,11 +38,7 @@ public abstract class Product {
         return ticker;
     }
 
-    /**
-     * METODO ABSTRACTO: cada hija dice que tipo de producto es.
-     * POLIMORFISMO: la grafica llama a getTipo() sin saber si es Stock o Crypto.
-     */
-    public abstract String getTipo();
+    public abstract String getTipo();                       // metodo abstracto: cada hija lo escribe a su manera
 
     public void upToDate() throws ApiException {
         ApiClient apiClient = Twelvedata.newApiClient(CONSTANTS.apiKey);
@@ -57,7 +48,6 @@ public abstract class Product {
                 .symbol(this.ticker)
                 .build());
         this.price = Double.parseDouble(response.getClose());
-        // las criptomonedas a veces no traen volumen: en ese caso queda en 0
         if (response.getVolume() != null) {
             this.volume = Double.parseDouble(response.getVolume());
         }
